@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -146,9 +148,10 @@ fun Facehash(
         contentAlignment = Alignment.Center
     ) {
         // Face container with 3D transform
-        // 8% gap between eyes and mouth, centered in container
+        // Center items in container; mouth has 8% top padding
         Column(
             modifier = Modifier
+                .fillMaxSize()
                 .graphicsLayer {
                     if (intensity3d != Intensity3D.NONE) {
                         rotationX = animatedRotationX
@@ -157,8 +160,10 @@ fun Facehash(
                     }
                 },
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(size * 0.08f)
+            verticalArrangement = Arrangement.Center
         ) {
+            val mouthTopPadding = size * 0.08f
+
             // Face (eyes) - width: 60%, height determined by aspect ratio
             FaceRenderer(
                 faceType = facehashData.faceType,
@@ -167,6 +172,10 @@ fun Facehash(
             )
 
             // Mouth area: custom renderer or initial letter
+            if (onRenderMouth != null || showInitial) {
+                Spacer(modifier = Modifier.height(mouthTopPadding))
+            }
+
             if (onRenderMouth != null) {
                 Box(contentAlignment = Alignment.Center) {
                     onRenderMouth()
@@ -175,6 +184,7 @@ fun Facehash(
                 Text(
                     text = facehashData.initial,
                     fontSize = fontSize,
+                    lineHeight = fontSize,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Monospace,
                     color = Color.Black,
