@@ -1,0 +1,38 @@
+package im.nmds.facehash.core
+
+import im.nmds.facehash.faces.FaceType
+
+/**
+ * Rotation position for 3D effect (-1, 0, or 1 for each axis)
+ */
+data class Rotation(val x: Int, val y: Int)
+
+/**
+ * Result of computing a facehash from a name string.
+ */
+data class FacehashData(
+    /** The face type to render */
+    val faceType: FaceType,
+    /** Index into the colors array */
+    val colorIndex: Int,
+    /** Rotation position for 3D effect */
+    val rotation: Rotation,
+    /** First letter of the name, uppercase */
+    val initial: String
+)
+
+/**
+ * Sphere positions for 3D rotation effect.
+ * 9 positions covering all combinations of -1, 0, 1 for x and y axes.
+ */
+internal val SPHERE_POSITIONS = listOf(
+    Rotation(-1, 1),  // down-right
+    Rotation(1, 1),   // up-right
+    Rotation(1, 0),   // up
+    Rotation(0, 1),   // right
+    Rotation(-1, 0),  // down
+    Rotation(0, 0),   // center
+    Rotation(0, -1),  // left
+    Rotation(-1, -1), // down-left
+    Rotation(1, -1)   // up-left
+)
