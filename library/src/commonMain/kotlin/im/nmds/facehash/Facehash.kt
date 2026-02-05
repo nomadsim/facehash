@@ -77,7 +77,7 @@ private const val FaceWidthFraction = 0.6f
  * )
  * ```
  */
-@Suppress("LongParameterList", "LongMethod")
+@Suppress("LongMethod")
 @Composable
 fun Facehash(
     name: String,
