@@ -1,4 +1,4 @@
-package im.nmds.facehash.core
+package im.nmds.oss.facehash.core
 
 import kotlin.math.abs
 

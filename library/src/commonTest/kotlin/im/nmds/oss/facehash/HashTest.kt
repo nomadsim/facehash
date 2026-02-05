@@ -1,6 +1,6 @@
-package im.nmds.facehash
+package im.nmds.oss.facehash
 
-import im.nmds.facehash.core.stringHash
+import im.nmds.oss.facehash.core.stringHash
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals

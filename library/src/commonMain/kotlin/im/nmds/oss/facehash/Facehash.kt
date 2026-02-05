@@ -1,4 +1,4 @@
-package im.nmds.facehash
+package im.nmds.oss.facehash
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -31,8 +31,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import im.nmds.facehash.core.computeFacehash
-import im.nmds.facehash.faces.FaceRenderer
+import im.nmds.oss.facehash.core.computeFacehash
+import im.nmds.oss.facehash.faces.FaceRenderer
 import androidx.compose.material3.Text
 
 private const val FontSizeRatio = 0.26f

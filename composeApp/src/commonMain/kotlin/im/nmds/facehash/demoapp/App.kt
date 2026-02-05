@@ -24,9 +24,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import im.nmds.facehash.Facehash
-import im.nmds.facehash.Intensity3D
-import im.nmds.facehash.Variant
+import im.nmds.oss.facehash.Facehash
+import im.nmds.oss.facehash.Intensity3D
+import im.nmds.oss.facehash.Variant
 
 private val CustomPurple = Color(0xFF8B5CF6)
 private val CustomCyan = Color(0xFF06B6D4)

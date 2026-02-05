@@ -1,4 +1,4 @@
-package im.nmds.facehash
+package im.nmds.oss.facehash
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp

@@ -1,7 +1,7 @@
-package im.nmds.facehash.core
+package im.nmds.oss.facehash.core
 
-import im.nmds.facehash.FacehashDefaults
-import im.nmds.facehash.faces.FaceType
+import im.nmds.oss.facehash.FacehashDefaults
+import im.nmds.oss.facehash.faces.FaceType
 
 /**
  * Computes deterministic face properties from a name string.

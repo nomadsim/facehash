@@ -1,4 +1,4 @@
-package im.nmds.facehash.faces
+package im.nmds.oss.facehash.faces
 
 /**
  * Available face types for the avatar.

@@ -1,4 +1,4 @@
-package im.nmds.facehash.faces
+package im.nmds.oss.facehash.faces
 
 /**
  * SVG path data for each face type.

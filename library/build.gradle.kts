@@ -57,7 +57,7 @@ kotlin {
 }
 
 android {
-    namespace = "im.nmds.facehash"
+    namespace = "im.nmds.oss.facehash"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {

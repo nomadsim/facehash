@@ -31,7 +31,7 @@ Add to your `libs.versions.toml`:
 facehash = "1.0.0"
 
 [libraries]
-facehash = { module = "im.nmds:facehash", version.ref = "facehash" }
+facehash = { module = "im.nmds.oss:facehash", version.ref = "facehash" }
 ```
 
 Then in your module's `build.gradle.kts`:
@@ -46,7 +46,7 @@ dependencies {
 
 ```kotlin
 dependencies {
-    implementation("im.nmds:facehash:1.0.0")
+    implementation("im.nmds.oss:facehash:1.0.0")
 }
 ```
 
@@ -55,7 +55,7 @@ dependencies {
 ## Quick Start
 
 ```kotlin
-import im.nmds.facehash.Facehash
+import im.nmds.oss.facehash.Facehash
 
 @Composable
 fun UserAvatar() {

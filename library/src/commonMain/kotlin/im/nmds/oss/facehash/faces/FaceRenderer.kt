@@ -1,4 +1,4 @@
-package im.nmds.facehash.faces
+package im.nmds.oss.facehash.faces
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.aspectRatio

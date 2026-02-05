@@ -1,6 +1,6 @@
-package im.nmds.facehash.core
+package im.nmds.oss.facehash.core
 
-import im.nmds.facehash.faces.FaceType
+import im.nmds.oss.facehash.faces.FaceType
 
 /**
  * Rotation position for 3D effect (-1, 0, or 1 for each axis)
