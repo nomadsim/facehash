@@ -1,4 +1,4 @@
-package im.nmds.facehash
+package im.nmds.facehash.demoapp
 
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport

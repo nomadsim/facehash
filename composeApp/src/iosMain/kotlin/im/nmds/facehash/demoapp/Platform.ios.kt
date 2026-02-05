@@ -1,4 +1,4 @@
-package im.nmds.facehash
+package im.nmds.facehash.demoapp
 
 import platform.UIKit.UIDevice
 

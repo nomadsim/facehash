@@ -1,4 +1,4 @@
-package im.nmds.facehash
+package im.nmds.facehash.demoapp
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image

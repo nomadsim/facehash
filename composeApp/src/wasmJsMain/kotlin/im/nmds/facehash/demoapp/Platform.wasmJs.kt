@@ -1,4 +1,4 @@
-package im.nmds.facehash
+package im.nmds.facehash.demoapp
 
 class WasmPlatform : Platform {
     override val name: String = "Web with Kotlin/Wasm"

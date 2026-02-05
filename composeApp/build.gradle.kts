@@ -46,6 +46,7 @@ kotlin {
             implementation(libs.androidx.activity.compose)
         }
         commonMain.dependencies {
+            implementation(projects.library)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
@@ -66,11 +67,11 @@ kotlin {
 }
 
 android {
-    namespace = "im.nmds.facehash"
+    namespace = "im.nmds.facehash.demoapp"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "im.nmds.facehash"
+        applicationId = "im.nmds.facehash.demoapp"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
@@ -98,7 +99,7 @@ dependencies {
 
 compose.desktop {
     application {
-        mainClass = "im.nmds.facehash.MainKt"
+        mainClass = "im.nmds.facehash.demoapp.MainKt"
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)

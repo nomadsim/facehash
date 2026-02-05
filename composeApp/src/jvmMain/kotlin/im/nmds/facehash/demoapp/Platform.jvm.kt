@@ -1,4 +1,4 @@
-package im.nmds.facehash
+package im.nmds.facehash.demoapp
 
 class JVMPlatform : Platform {
     override val name: String = "Java ${System.getProperty("java.version")}"
