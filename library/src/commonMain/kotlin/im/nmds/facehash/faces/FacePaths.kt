@@ -4,6 +4,7 @@ package im.nmds.facehash.faces
  * SVG path data for each face type.
  * Viewbox dimensions and paths are preserved from the original TypeScript implementation.
  */
+@Suppress("MaxLineLength")
 object FacePaths {
 
     /**

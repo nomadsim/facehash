@@ -35,6 +35,11 @@ import im.nmds.facehash.core.computeFacehash
 import im.nmds.facehash.faces.FaceRenderer
 import androidx.compose.material3.Text
 
+private const val FontSizeRatio = 0.26f
+private const val GradientAlpha = 0.15f
+private const val MouthTopPaddingRatio = 0.08f
+private const val FaceWidthFraction = 0.6f
+
 /**
  * Facehash - Deterministic avatar faces from any string.
  *
@@ -51,7 +56,6 @@ import androidx.compose.material3.Text
  * @param interactive Enable hover interaction (face "looks straight" on hover)
  * @param showInitial Show first letter of name below the face
  * @param colors Hex color list for backgrounds. Uses DEFAULT_COLORS if not provided.
- * @param enableBlink Enable blinking animation (not yet implemented in KMP)
  * @param onRenderMouth Custom composable to render instead of the initial letter
  *
  * @sample
@@ -73,6 +77,7 @@ import androidx.compose.material3.Text
  * )
  * ```
  */
+@Suppress("LongParameterList", "LongMethod")
 @Composable
 fun Facehash(
     name: String,
@@ -83,7 +88,6 @@ fun Facehash(
     interactive: Boolean = true,
     showInitial: Boolean = true,
     colors: List<Color> = FacehashDefaults.DEFAULT_COLORS,
-    enableBlink: Boolean = false,
     onRenderMouth: (@Composable () -> Unit)? = null
 ) {
     val density = LocalDensity.current
@@ -118,7 +122,7 @@ fun Facehash(
     )
 
     // Calculate font size based on avatar size (26% of size, matching CSS 26cqw)
-    val fontSize = with(density) { (size.value * 0.26f).dp.toSp() }
+    val fontSize = with(density) { (size.value * FontSizeRatio).dp.toSp() }
 
     Box(
         modifier = modifier
@@ -134,7 +138,7 @@ fun Facehash(
                         drawRect(
                             brush = Brush.radialGradient(
                                 colors = listOf(
-                                    Color.White.copy(alpha = 0.15f),
+                                    Color.White.copy(alpha = GradientAlpha),
                                     Color.Transparent
                                 ),
                                 radius = this.size.minDimension
@@ -162,13 +166,13 @@ fun Facehash(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            val mouthTopPadding = size * 0.08f
+            val mouthTopPadding = size * MouthTopPaddingRatio
 
             // Face (eyes) - width: 60%, height determined by aspect ratio
             FaceRenderer(
                 faceType = facehashData.faceType,
                 color = Color.Black,
-                modifier = Modifier.fillMaxWidth(0.6f)
+                modifier = Modifier.fillMaxWidth(FaceWidthFraction)
             )
 
             // Mouth area: custom renderer or initial letter

@@ -25,7 +25,7 @@ data class FacehashData(
  * Sphere positions for 3D rotation effect.
  * 9 positions covering all combinations of -1, 0, 1 for x and y axes.
  */
-internal val SPHERE_POSITIONS = listOf(
+internal val SpherePositions = listOf(
     Rotation(-1, 1),  // down-right
     Rotation(1, 1),   // up-right
     Rotation(1, 0),   // up

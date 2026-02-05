@@ -19,8 +19,8 @@ fun computeFacehash(
     val faceTypes = FaceType.entries
     val faceIndex = hash % faceTypes.size
     val colorIndex = hash % colorsLength
-    val positionIndex = hash % SPHERE_POSITIONS.size
-    val position = SPHERE_POSITIONS[positionIndex]
+    val positionIndex = hash % SpherePositions.size
+    val position = SpherePositions[positionIndex]
 
     return FacehashData(
         faceType = faceTypes[faceIndex],
