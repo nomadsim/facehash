@@ -1,0 +1,3 @@
+[submodule "vendor/cossistant"]
+	path = vendor/cossistant
+	url = https://github.com/cossistantcom/cossistant.git
