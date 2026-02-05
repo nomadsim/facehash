@@ -1,80 +1,226 @@
-This is a Kotlin Multiplatform project targeting Android, iOS, Web, Desktop (JVM).
+# Facehash
 
-* [/composeApp](./composeApp/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-    - [commonMain](./composeApp/src/commonMain/kotlin) is for code that’s common for all targets.
-    - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-      For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-      the [iosMain](./composeApp/src/iosMain/kotlin) folder would be the right place for such calls.
-      Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./composeApp/src/jvmMain/kotlin)
-      folder is the appropriate location.
+**Deterministic avatar generation for Kotlin Multiplatform**
 
-* [/iosApp](./iosApp/iosApp) contains iOS applications. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+[![Android](https://img.shields.io/badge/Android-SDK%2024+-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
+[![iOS](https://img.shields.io/badge/iOS-arm64-000000?logo=apple&logoColor=white)](https://developer.apple.com)
+[![Desktop](https://img.shields.io/badge/Desktop-JVM%2011+-007396?logo=openjdk&logoColor=white)](https://openjdk.org)
+[![Web](https://img.shields.io/badge/Web-JS%20%7C%20WASM-F7DF1E?logo=javascript&logoColor=black)](https://kotlinlang.org/docs/wasm-overview.html)
 
-### Build and Run Android Application
+Generate unique, deterministic avatar faces from any string. The same input always produces the same face, making it perfect for user avatars, identicons, or any scenario requiring consistent visual identifiers.
 
-To build and run the development version of the Android app, use the run configuration from the run widget
-in your IDE’s toolbar or build it directly from the terminal:
+## Features
 
-- on macOS/Linux
-  ```shell
-  ./gradlew :composeApp:assembleDebug
-  ```
-- on Windows
-  ```shell
-  .\gradlew.bat :composeApp:assembleDebug
-  ```
+- **Deterministic generation** - Same string always produces the same face
+- **4 face types** - Round, Cross, Line, and Curved eye styles
+- **3D rotation effects** - Configurable intensity levels for depth
+- **Background variants** - Gradient overlay or solid color
+- **Interactive hover** - Face "looks straight" on mouse hover
+- **Initial letter display** - Optional first letter below the face
+- **Custom color palettes** - Use your own colors or the default Tailwind palette
+- **Custom mouth renderer** - Replace the initial with any composable
 
-### Build and Run Desktop (JVM) Application
+## Installation
 
-To build and run the development version of the desktop app, use the run configuration from the run widget
-in your IDE’s toolbar or run it directly from the terminal:
+### Gradle (Version Catalog)
 
-- on macOS/Linux
-  ```shell
-  ./gradlew :composeApp:run
-  ```
-- on Windows
-  ```shell
-  .\gradlew.bat :composeApp:run
-  ```
+Add to your `libs.versions.toml`:
 
-### Build and Run Web Application
+```toml
+[versions]
+facehash = "1.0.0"
 
-To build and run the development version of the web app, use the run configuration from the run widget
-in your IDE's toolbar or run it directly from the terminal:
+[libraries]
+facehash = { module = "im.nmds:facehash", version.ref = "facehash" }
+```
 
-- for the Wasm target (faster, modern browsers):
-    - on macOS/Linux
-      ```shell
-      ./gradlew :composeApp:wasmJsBrowserDevelopmentRun
-      ```
-    - on Windows
-      ```shell
-      .\gradlew.bat :composeApp:wasmJsBrowserDevelopmentRun
-      ```
-- for the JS target (slower, supports older browsers):
-    - on macOS/Linux
-      ```shell
-      ./gradlew :composeApp:jsBrowserDevelopmentRun
-      ```
-    - on Windows
-      ```shell
-      .\gradlew.bat :composeApp:jsBrowserDevelopmentRun
-      ```
+Then in your module's `build.gradle.kts`:
 
-### Build and Run iOS Application
+```kotlin
+dependencies {
+    implementation(libs.facehash)
+}
+```
 
-To build and run the development version of the iOS app, use the run configuration from the run widget
-in your IDE’s toolbar or open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+### Direct Dependency
 
----
+```kotlin
+dependencies {
+    implementation("im.nmds:facehash:1.0.0")
+}
+```
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html),
-[Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform/#compose-multiplatform),
-[Kotlin/Wasm](https://kotl.in/wasm/)…
+> **Note:** Maven coordinates are placeholders. Update with actual published coordinates when available.
 
-We would appreciate your feedback on Compose/Web and Kotlin/Wasm in the public Slack
-channel [#compose-web](https://slack-chats.kotlinlang.org/c/compose-web).
-If you face any issues, please report them on [YouTrack](https://youtrack.jetbrains.com/newIssue?project=CMP).
+## Quick Start
+
+```kotlin
+import im.nmds.facehash.Facehash
+
+@Composable
+fun UserAvatar() {
+    Facehash(name = "Alice")
+}
+```
+
+Different names generate different faces:
+
+```kotlin
+Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Facehash(name = "Alice")
+    Facehash(name = "Bob")
+    Facehash(name = "Charlie")
+}
+```
+
+## API Reference
+
+### Facehash Composable
+
+```kotlin
+@Composable
+fun Facehash(
+    name: String,
+    modifier: Modifier = Modifier,
+    size: Dp = FacehashDefaults.DEFAULT_SIZE,
+    variant: Variant = FacehashDefaults.DEFAULT_VARIANT,
+    intensity3d: Intensity3D = FacehashDefaults.DEFAULT_INTENSITY,
+    interactive: Boolean = true,
+    showInitial: Boolean = true,
+    colors: List<Color> = FacehashDefaults.DEFAULT_COLORS,
+    onRenderMouth: (@Composable () -> Unit)? = null
+)
+```
+
+| Parameter       | Type                        | Default          | Description                                    |
+| --------------- | --------------------------- | ---------------- | ---------------------------------------------- |
+| `name`          | `String`                    | _required_       | Input string for deterministic face generation |
+| `modifier`      | `Modifier`                  | `Modifier`       | Standard Compose modifier                      |
+| `size`          | `Dp`                        | `40.dp`          | Avatar size                                    |
+| `variant`       | `Variant`                   | `GRADIENT`       | Background style                               |
+| `intensity3d`   | `Intensity3D`               | `DRAMATIC`       | 3D rotation effect level                       |
+| `interactive`   | `Boolean`                   | `true`           | Enable hover interaction                       |
+| `showInitial`   | `Boolean`                   | `true`           | Show first letter below face                   |
+| `colors`        | `List<Color>`               | Tailwind palette | Custom color palette                           |
+| `onRenderMouth` | `@Composable (() -> Unit)?` | `null`           | Custom mouth renderer                          |
+
+## Configuration Options
+
+### Intensity3D
+
+Controls the 3D rotation depth effect:
+
+| Value      | Description                             |
+| ---------- | --------------------------------------- |
+| `NONE`     | No 3D effect, face is flat              |
+| `SUBTLE`   | Slight rotation (5° range)              |
+| `MEDIUM`   | Moderate rotation (10° range)           |
+| `DRAMATIC` | Strong rotation (15° range) - _default_ |
+
+### Variant
+
+Controls the background style:
+
+| Value      | Description                                |
+| ---------- | ------------------------------------------ |
+| `GRADIENT` | Adds a radial gradient overlay - _default_ |
+| `SOLID`    | Plain background color                     |
+
+### FacehashDefaults
+
+Access default values programmatically:
+
+```kotlin
+FacehashDefaults.DEFAULT_SIZE      // 40.dp
+FacehashDefaults.DEFAULT_INTENSITY // Intensity3D.DRAMATIC
+FacehashDefaults.DEFAULT_VARIANT   // Variant.GRADIENT
+FacehashDefaults.DEFAULT_COLORS    // Tailwind color palette
+FacehashDefaults.FALLBACK_COLOR    // Pink fallback
+```
+
+## Examples
+
+### Size Variations
+
+```kotlin
+Facehash(name = "Alice", size = 32.dp)
+Facehash(name = "Alice", size = 48.dp)
+Facehash(name = "Alice", size = 64.dp)
+```
+
+### 3D Intensity Levels
+
+```kotlin
+Facehash(name = "Bob", intensity3d = Intensity3D.NONE)
+Facehash(name = "Bob", intensity3d = Intensity3D.SUBTLE)
+Facehash(name = "Bob", intensity3d = Intensity3D.MEDIUM)
+Facehash(name = "Bob", intensity3d = Intensity3D.DRAMATIC)
+```
+
+### Custom Colors
+
+```kotlin
+Facehash(
+    name = "Charlie",
+    colors = listOf(
+        Color(0xFF6366F1), // Indigo
+        Color(0xFF8B5CF6), // Violet
+        Color(0xFFEC4899)  // Pink
+    )
+)
+```
+
+### Solid Background
+
+```kotlin
+Facehash(
+    name = "Diana",
+    variant = Variant.SOLID
+)
+```
+
+### Avatar Grid
+
+```kotlin
+val names = listOf("Alice", "Bob", "Charlie", "Diana", "Eve", "Frank")
+
+LazyVerticalGrid(columns = GridCells.Fixed(3)) {
+    items(names) { name ->
+        Facehash(name = name, size = 56.dp)
+    }
+}
+```
+
+### Custom Mouth Renderer
+
+```kotlin
+Facehash(
+    name = "Eve",
+    showInitial = false,
+    onRenderMouth = {
+        Icon(
+            imageVector = Icons.Default.Verified,
+            contentDescription = null,
+            tint = Color.Black,
+            modifier = Modifier.size(12.dp)
+        )
+    }
+)
+```
+
+## Platform Support
+
+| Platform | Target                          | Minimum Version |
+| -------- | ------------------------------- | --------------- |
+| Android  | `androidTarget`                 | SDK 24          |
+| iOS      | `iosArm64`, `iosSimulatorArm64` | -               |
+| Desktop  | `jvm`                           | JVM 11          |
+| Web      | `js`, `wasmJs`                  | Modern browsers |
+
+## Credits
+
+This library is a Kotlin Multiplatform port of the avatar generation from [Cossistant](https://github.com/cossistantcom/cossistant), originally implemented in React/TypeScript.
+
+## License
+
+[Add license information here]
