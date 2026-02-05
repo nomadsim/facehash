@@ -6,7 +6,11 @@ plugins {
     alias(libs.plugins.androidLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.vanniktech.mavenPublish)
 }
+
+group = "im.nmds.oss"
+version = "1.0.0"
 
 kotlin {
     androidTarget {
@@ -62,5 +66,39 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+    }
+}
+
+mavenPublishing {
+    publishToMavenCentral()
+
+    signAllPublications()
+
+    coordinates(group.toString(), "facehash", version.toString())
+
+    pom {
+        name = "Facehash"
+        description = "Deterministic avatar generation for Kotlin Multiplatform"
+        inceptionYear = "2026"
+        url = "https://github.com/nomadsim/facehash"
+        licenses {
+            license {
+                name = "MIT"
+                url = "https://mit-license.org/"
+                distribution = "repo"
+            }
+        }
+        developers {
+            developer {
+                id = "nomadsim"
+                name = "Nomad Communications LLC"
+                url = "https://nmds.im"
+            }
+        }
+        scm {
+            url = "https://github.com/nomadsim/facehash"
+            connection = "scm:git:https://github.com/nomadsim/facehash.git"
+            developerConnection = "scm:git:ssh://git@github.com:nomadsim/facehash.git"
+        }
     }
 }
