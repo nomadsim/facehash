@@ -219,8 +219,4 @@ Facehash(
 
 ## Credits
 
-This library is a Kotlin Multiplatform port of the avatar generation from [Cossistant](https://github.com/cossistantcom/cossistant), originally implemented in React/TypeScript.
-
-## License
-
-[Add license information here]
+This library is a Kotlin Multiplatform port of the facehash library from [Cossistant](https://github.com/cossistantcom/cossistant), originally implemented in React/TypeScript.
