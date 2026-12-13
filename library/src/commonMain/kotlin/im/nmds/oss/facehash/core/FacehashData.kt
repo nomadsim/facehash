@@ -18,8 +18,15 @@ data class FacehashData(
     /** Rotation position for 3D effect */
     val rotation: Rotation,
     /** First letter of the name, uppercase */
-    val initial: String
+    val initial: String,
+    /** Deterministic blink timing for each eye */
+    val blinkTimings: BlinkTimings
 )
+
+/** Blink timing in seconds: initial [delay] and cycle [duration]. */
+data class BlinkTiming(val delay: Float, val duration: Float)
+
+data class BlinkTimings(val left: BlinkTiming, val right: BlinkTiming)
 
 /**
  * Sphere positions for 3D rotation effect.

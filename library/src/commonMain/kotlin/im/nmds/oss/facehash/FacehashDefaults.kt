@@ -5,18 +5,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Intensity levels for 3D effect.
+ * Intensity levels for the projected 3D effect.
  */
-enum class Intensity3D(
-    val rotateRange: Float,
-    val translateZ: Float,
-    val cameraDistance: Float
-) {
-    NONE(rotateRange = 0f, translateZ = 0f, cameraDistance = 0f),
-    SUBTLE(rotateRange = 5f, translateZ = 4f, cameraDistance = 8f),
-    MEDIUM(rotateRange = 10f, translateZ = 8f, cameraDistance = 12f),
-    DRAMATIC(rotateRange = 15f, translateZ = 12f, cameraDistance = 12f)
-}
+typealias Intensity3D = im.nmds.oss.facehash.core.Intensity3D
 
 /**
  * Variant styles for the avatar background.

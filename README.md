@@ -13,7 +13,8 @@ Generate unique, deterministic avatar faces from any string. The same input alwa
 
 - **Deterministic generation** - Same string always produces the same face
 - **4 face types** - Round, Cross, Line, and Curved eye styles
-- **3D rotation effects** - Configurable intensity levels for depth
+- **Projected 3D effect** - Seeded translate/skew/compress projection with configurable intensity
+- **Eye blinking** - Optional deterministic blink animation per eye
 - **Background variants** - Gradient overlay or solid color
 - **Interactive hover** - Face "looks straight" on mouse hover
 - **Initial letter display** - Optional first letter below the face
@@ -88,7 +89,8 @@ fun Facehash(
     interactive: Boolean = true,
     showInitial: Boolean = true,
     colors: List<Color> = FacehashDefaults.DEFAULT_COLORS,
-    onRenderMouth: (@Composable () -> Unit)? = null
+    onRenderMouth: (@Composable () -> Unit)? = null,
+    enableBlink: Boolean = false
 )
 ```
 
@@ -98,24 +100,25 @@ fun Facehash(
 | `modifier`      | `Modifier`                  | `Modifier`       | Standard Compose modifier                      |
 | `size`          | `Dp`                        | `40.dp`          | Avatar size                                    |
 | `variant`       | `Variant`                   | `GRADIENT`       | Background style                               |
-| `intensity3d`   | `Intensity3D`               | `DRAMATIC`       | 3D rotation effect level                       |
+| `intensity3d`   | `Intensity3D`               | `DRAMATIC`       | 3D projection effect strength                  |
 | `interactive`   | `Boolean`                   | `true`           | Enable hover interaction                       |
 | `showInitial`   | `Boolean`                   | `true`           | Show first letter below face                   |
 | `colors`        | `List<Color>`               | Tailwind palette | Custom color palette                           |
 | `onRenderMouth` | `@Composable (() -> Unit)?` | `null`           | Custom mouth renderer                          |
+| `enableBlink`   | `Boolean`                   | `false`          | Enable deterministic eye blinking              |
 
 ## Configuration Options
 
 ### Intensity3D
 
-Controls the 3D rotation depth effect:
+Controls the strength of the projected 3D effect (translation, skew, and scale compression of the face, plus a gradient shift):
 
 | Value      | Description                             |
 | ---------- | --------------------------------------- |
 | `NONE`     | No 3D effect, face is flat              |
-| `SUBTLE`   | Slight rotation (5° range)              |
-| `MEDIUM`   | Moderate rotation (10° range)           |
-| `DRAMATIC` | Strong rotation (15° range) - _default_ |
+| `SUBTLE`   | Slight projection (translate 2.25, skew 1.5°/0.75°) |
+| `MEDIUM`   | Moderate projection (translate 3.5, skew 2.5°/1.25°) |
+| `DRAMATIC` | Strong projection (translate 5, skew 3.5°/1.75°) - _default_ |
 
 ### Variant
 

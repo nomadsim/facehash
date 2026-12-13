@@ -1,7 +1,13 @@
 package im.nmds.oss.facehash.core
 
-import im.nmds.oss.facehash.FacehashDefaults
 import im.nmds.oss.facehash.faces.FaceType
+
+/** Size of the default palette (kept in sync with FacehashDefaults.DEFAULT_COLORS). */
+internal const val DefaultColorCount = 5
+private const val BlinkSeedMultiplier = 31L
+private const val BlinkModulo = 40L
+private const val BlinkDivisor = 10f
+private const val BlinkBaseDuration = 2f
 
 /**
  * Computes deterministic face properties from a name string.
@@ -13,8 +19,9 @@ import im.nmds.oss.facehash.faces.FaceType
  */
 fun computeFacehash(
     name: String,
-    colorsLength: Int = FacehashDefaults.DEFAULT_COLORS.size
+    colorsLength: Int = DefaultColorCount
 ): FacehashData {
+    require(colorsLength > 0) { "colorsLength must be positive, was $colorsLength" }
     val hash = stringHash(name)
     val faceTypes = FaceType.entries
     val faceIndex = hash % faceTypes.size
@@ -22,10 +29,15 @@ fun computeFacehash(
     val positionIndex = hash % SpherePositions.size
     val position = SpherePositions[positionIndex]
 
+    // Long arithmetic: JS `hash * 31` is a double and does not overflow.
+    val blinkMod = (hash.toLong() * BlinkSeedMultiplier % BlinkModulo).toFloat() / BlinkDivisor
+    val blinkTiming = BlinkTiming(delay = blinkMod, duration = BlinkBaseDuration + blinkMod)
+
     return FacehashData(
         faceType = faceTypes[faceIndex],
         colorIndex = colorIndex,
         rotation = position,
-        initial = if (name.isNotEmpty()) name.first().uppercaseChar().toString() else ""
+        initial = if (name.isNotEmpty()) name.first().uppercaseChar().toString() else "",
+        blinkTimings = BlinkTimings(left = blinkTiming, right = blinkTiming)
     )
 }
