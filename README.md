@@ -21,6 +21,27 @@ Generate unique, deterministic avatar faces from any string. The same input alwa
 - **Custom color palettes** - Use your own colors or the default Tailwind palette
 - **Custom mouth renderer** - Replace the initial with any composable
 
+## Modules
+
+- `facehash` - Compose Multiplatform UI (`Facehash` composable). Depends on `facehash-core` via `api`.
+- `facehash-core` - pure, UI-free logic (hashing, scene and projection maths, face geometry, SVG path parser). Usable from any UI toolkit, including SwiftUI through the `FacehashCore` XCFramework:
+
+```bash
+./gradlew :facehash-core:assembleFacehashCoreReleaseXCFramework
+```
+
+### SwiftUI
+
+1. Build the XCFramework with the command above.
+2. Add `facehash-core/build/XCFrameworks/release/FacehashCore.xcframework` to your app target under Frameworks, Libraries, and Embedded Content, set to "Do Not Embed" (it is a static framework).
+3. Copy `FacehashView.swift` and `FacehashSupport.swift` from `iosApp/iosApp/Facehash/` into your app.
+
+```swift
+import SwiftUI
+
+FacehashView(name: "Alice", size: 56)
+```
+
 ## Installation
 
 ### Gradle (Version Catalog)
