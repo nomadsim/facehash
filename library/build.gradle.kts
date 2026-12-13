@@ -4,7 +4,6 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidKotlinMultiplatformLibrary)
-    alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.vanniktech.mavenPublish)
 }
@@ -61,9 +60,6 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
-        jvmMain.dependencies {
-            implementation(compose.desktop.currentOs)
-        }
     }
 }
 
@@ -99,10 +95,4 @@ mavenPublishing {
             developerConnection = "scm:git:ssh://git@github.com:nomadsim/facehash.git"
         }
     }
-}
-
-// Compose 1.13 fails JS/Wasm builds whose test compilations lack an executable binary (CMP-4906).
-// This library has no JS/Wasm UI tests, so the check does not apply.
-tasks.matching { it.name.startsWith("checkComposeUiTestConfigurationFor") }.configureEach {
-    enabled = false
 }
