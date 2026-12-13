@@ -12,7 +12,13 @@ struct ComposeView: UIViewControllerRepresentable {
 
 struct ContentView: View {
     var body: some View {
-        ComposeView()
-            .ignoresSafeArea()
+        TabView {
+            ComposeView()
+                .ignoresSafeArea()
+                .tabItem { Label("Compose", systemImage: "square.stack.3d.up") }
+
+            SwiftUIDemoView()
+                .tabItem { Label("SwiftUI", systemImage: "swift") }
+        }
     }
 }
