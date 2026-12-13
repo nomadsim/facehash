@@ -236,7 +236,7 @@ Facehash(
 
 | Platform | Target                          | Minimum Version |
 | -------- | ------------------------------- | --------------- |
-| Android  | `androidTarget`                 | SDK 24          |
+| Android  | `androidLibrary`                | SDK 24          |
 | iOS      | `iosArm64`, `iosSimulatorArm64` | -               |
 | Desktop  | `jvm`                           | JVM 11          |
 | Web      | `js`, `wasmJs`                  | Modern browsers |
