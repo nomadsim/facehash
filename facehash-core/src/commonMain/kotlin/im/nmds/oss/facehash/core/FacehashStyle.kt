@@ -37,4 +37,22 @@ object FacehashStyle {
 
     /** Hover (look-straight) easing, fast-out-slow-in. */
     val HOVER_EASING = CubicBezier(0.4f, 0f, 0.2f, 1f)
+
+    /** Duration of the turn into and out of an idle glance. Uses [HOVER_EASING]. */
+    const val GLANCE_TRANSITION_MILLIS: Int = 450
+
+    /**
+     * Response (period) of the spring the face settles back with after touch tracking, as in
+     * SwiftUI `.spring(response:dampingFraction:)`. Compose: `stiffness = (2 * PI / response)^2`.
+     */
+    const val RELEASE_SPRING_RESPONSE_SECONDS: Float = 0.4f
+
+    /** Damping fraction of the release spring (Compose `dampingRatio`). */
+    const val RELEASE_SPRING_DAMPING: Float = 0.6f
+
+    /** Response of the spring the face follows a pointer with while it is down. */
+    const val FOLLOW_SPRING_RESPONSE_SECONDS: Float = 0.15f
+
+    /** Damping fraction of the follow spring. */
+    const val FOLLOW_SPRING_DAMPING: Float = 1f
 }

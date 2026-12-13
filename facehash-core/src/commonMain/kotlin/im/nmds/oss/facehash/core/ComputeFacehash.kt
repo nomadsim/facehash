@@ -20,9 +20,11 @@ private const val BlinkBaseDuration = 2f
 fun computeFacehash(
     name: String,
     colorsLength: Int = FacehashPalette.DEFAULT_COLORS_ARGB.size
-): FacehashData {
+): FacehashData = computeFacehash(name, stringHash(name), colorsLength)
+
+/** [computeFacehash] for an already computed [hash] of [name]. */
+internal fun computeFacehash(name: String, hash: Int, colorsLength: Int): FacehashData {
     require(colorsLength > 0) { "colorsLength must be positive, was $colorsLength" }
-    val hash = stringHash(name)
     val faceTypes = FaceType.entries
     val faceIndex = hash % faceTypes.size
     val colorIndex = hash % colorsLength
