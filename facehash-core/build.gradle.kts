@@ -14,8 +14,17 @@ version = "2.0.0"
 kotlin {
     androidLibrary {
         namespace = "im.nmds.oss.facehash.core"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        compileSdk {
+            version = release(libs.versions.android.compileSdk.get().toInt()) {
+                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+            }
+        }
         minSdk = libs.versions.android.minSdk.get().toInt()
+
+        // AGP 9 defaults minCompileSdk to compileSdk; this module uses no Android APIs, so don't force consumers onto 37.1.
+        aarMetadata {
+            minCompileSdk = 1
+        }
 
         withHostTest {}
 
