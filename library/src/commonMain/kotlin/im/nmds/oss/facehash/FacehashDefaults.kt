@@ -19,6 +19,20 @@ enum class Variant {
 }
 
 /**
+ * What a pointer does to an interactive [Facehash].
+ */
+enum class FacehashInteraction {
+    /** The face looks straight ahead while a pointer hovers over it (desktop and web). */
+    HOVER,
+
+    /**
+     * The face looks toward a pointer pressed on it, follows it while it moves, and springs back to
+     * rest on release. Pointer events are only observed, never consumed.
+     */
+    LOOK_AT_TOUCH
+}
+
+/**
  * Default values and constants for Facehash component.
  */
 object FacehashDefaults {
