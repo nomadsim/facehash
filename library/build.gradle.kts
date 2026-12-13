@@ -15,7 +15,11 @@ version = "2.0.0"
 kotlin {
     androidLibrary {
         namespace = "im.nmds.oss.facehash"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        compileSdk {
+            version = release(libs.versions.android.compileSdk.get().toInt()) {
+                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+            }
+        }
         minSdk = libs.versions.android.minSdk.get().toInt()
 
         withHostTest {}
@@ -95,4 +99,10 @@ mavenPublishing {
             developerConnection = "scm:git:ssh://git@github.com:nomadsim/facehash.git"
         }
     }
+}
+
+// Compose 1.13 fails JS/Wasm builds whose test compilations lack an executable binary (CMP-4906).
+// This library has no JS/Wasm UI tests, so the check does not apply.
+tasks.matching { it.name.startsWith("checkComposeUiTestConfigurationFor") }.configureEach {
+    enabled = false
 }
