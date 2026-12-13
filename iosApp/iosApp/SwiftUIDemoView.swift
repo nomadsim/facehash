@@ -7,6 +7,8 @@ import SwiftUI
 
 struct SwiftUIDemoView: View {
     @State private var typedName = "Your name"
+    @State private var tiltX: Double = 0
+    @State private var tiltY: Double = 0
     private let names = ["Alice", "Bob", "Charlie", "Dana"]
     private let sizes: [CGFloat] = [40, 56, 80]
     private let intensities: [(String, Intensity3D)] = [
@@ -14,6 +16,7 @@ struct SwiftUIDemoView: View {
     ]
 
     var body: some View {
+        NavigationStack {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 section("Type a name") {
@@ -72,9 +75,69 @@ struct SwiftUIDemoView: View {
                         }
                     }
                 }
+
+                section("Look at touch (in a List, scrolling and taps still work)") {
+                    List(["Alice", "Bob", "Charlie", "Dana", "Eve", "Frank"], id: \.self) { person in
+                        NavigationLink {
+                            Text("Detail of \(person)").font(.title)
+                        } label: {
+                            HStack(spacing: 12) {
+                                FacehashView(name: person, size: 48, interaction: .lookAtTouch)
+                                Text(person)
+                            }
+                        }
+                    }
+                    .frame(height: 260)
+                }
+
+                section("Idle glances") {
+                    HStack(spacing: 12) {
+                        ForEach(names, id: \.self) { FacehashView(name: $0, size: 56, idleGlances: true) }
+                    }
+                }
+
+                section("Rest pose: seed vs seed avoid front") {
+                    HStack(spacing: 12) {
+                        ForEach(names, id: \.self) { FacehashView(name: $0, size: 56, restPose: .seed) }
+                    }
+                    HStack(spacing: 12) {
+                        ForEach(names, id: \.self) { FacehashView(name: $0, size: 56, restPose: .seedAvoidFront) }
+                    }
+                }
+
+                section("Reduce motion (snaps, no glances)") {
+                    HStack(spacing: 12) {
+                        FacehashView(name: "Alice", size: 64, interaction: .lookAtTouch, idleGlances: true, reduceMotion: true)
+                        FacehashView(name: "Bob", size: 64, enableBlink: true, reduceMotion: true)
+                    }
+                }
+
+                section("Mouth letter") {
+                    HStack(spacing: 12) {
+                        FacehashView(name: "Alice", size: 64, mouthLetter: "A")
+                        FacehashView(name: "Bob", size: 64, mouthLetter: "?")
+                    }
+                }
+
+                section("Caller-driven rotation") {
+                    HStack(spacing: 16) {
+                        FacehashView(
+                            name: "Alice",
+                            size: 80,
+                            rotation: FacehashRotation(x: Float(tiltX), y: Float(tiltY))
+                        )
+                        VStack {
+                            Slider(value: $tiltX, in: -1...1) { Text("x") }
+                            Slider(value: $tiltY, in: -1...1) { Text("y") }
+                        }
+                    }
+                }
             }
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .navigationTitle("Facehash")
+        .navigationBarTitleDisplayMode(.inline)
         }
     }
 
