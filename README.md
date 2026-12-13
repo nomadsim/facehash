@@ -50,7 +50,7 @@ Add to your `libs.versions.toml`:
 
 ```toml
 [versions]
-facehash = "1.0.0"
+facehash = "2.0.0"
 
 [libraries]
 facehash = { module = "im.nmds.oss:facehash", version.ref = "facehash" }
@@ -68,7 +68,7 @@ dependencies {
 
 ```kotlin
 dependencies {
-    implementation("im.nmds.oss:facehash:1.0.0")
+    implementation("im.nmds.oss:facehash:2.0.0")
 }
 ```
 
