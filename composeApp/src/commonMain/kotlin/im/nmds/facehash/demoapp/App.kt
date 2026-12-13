@@ -1,6 +1,26 @@
+@file:Suppress("TooManyFunctions")
+
 package im.nmds.facehash.demoapp
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Slider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import im.nmds.oss.facehash.FacehashInteraction
+import im.nmds.oss.facehash.core.FacehashRestPose
+import im.nmds.oss.facehash.core.FacehashRotation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,6 +55,8 @@ private val CustomLime = Color(0xFF84CC16)
 
 private const val GridRows = 3
 private const val GridCols = 6
+private const val RestPoseCount = 8
+private const val SpinMillis = 4000
 
 @Composable
 @Preview
@@ -65,6 +87,12 @@ fun App() {
                 CustomColorsSection()
                 WithoutInitialSection()
                 InteractiveSection()
+                LookAtTouchSection()
+                IdleGlancesSection()
+                RestPoseSection()
+                ReduceMotionSection()
+                MouthSection()
+                CallerDrivenRotationSection()
                 AvatarGridSection()
                 Spacer(modifier = Modifier.height(32.dp))
             }
@@ -254,6 +282,122 @@ private fun InteractiveSection() {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun LookAtTouchSection() {
+    DemoSection(title = "Look at touch (press and drag on a face)") {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                listOf("Look1", "Look2", "Look3").forEach { name ->
+                    Facehash(name = name, size = 64.dp, interaction = FacehashInteraction.LOOK_AT_TOUCH)
+                }
+            }
+            var taps by remember { mutableIntStateOf(0) }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(8.dp))
+                    .clickable { taps++ }
+                    .padding(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Facehash(name = "InCard", size = 48.dp, interaction = FacehashInteraction.LOOK_AT_TOUCH)
+                Text("Clickable card, taps: $taps", color = MaterialTheme.colorScheme.onSurface)
+            }
+            Text("Scrolling row (drag sideways, faces follow until the scroll starts)", fontSize = 12.sp)
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items((0 until 30).toList()) { index ->
+                    Facehash(name = "Row$index", size = 56.dp, interaction = FacehashInteraction.LOOK_AT_TOUCH)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun IdleGlancesSection() {
+    DemoSection(title = "Idle glances (wait a few seconds)") {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            listOf("Glance1", "Glance2", "Glance3", "Glance4").forEach { name ->
+                Facehash(name = name, size = 56.dp, idleGlances = true)
+            }
+        }
+    }
+}
+
+@Composable
+private fun RestPoseSection() {
+    DemoSection(title = "Rest pose: seed vs seed avoiding front") {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(FacehashRestPose.SEED, FacehashRestPose.SEED_AVOID_FRONT).forEach { pose ->
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    for (index in 0 until RestPoseCount) {
+                        Facehash(name = "Rest$index", size = 40.dp, restPose = pose, interactive = false)
+                    }
+                    Text(pose.name, fontSize = 10.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReduceMotionSection() {
+    DemoSection(title = "Reduce motion (hover and touch snap, no glances)") {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Facehash(name = "Calm1", size = 56.dp, reduceMotion = true, idleGlances = true)
+            Facehash(
+                name = "Calm2",
+                size = 56.dp,
+                reduceMotion = true,
+                interaction = FacehashInteraction.LOOK_AT_TOUCH
+            )
+        }
+    }
+}
+
+@Composable
+private fun MouthSection() {
+    DemoSection(title = "Custom mouth letter") {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            listOf("A" to "Mouth1", "?" to "Mouth2", "7" to "Mouth3").forEach { (letter, name) ->
+                Facehash(name = name, size = 56.dp, showInitial = false, mouth = letter)
+            }
+        }
+    }
+}
+
+@Suppress("DEPRECATION", "LongMethod")
+@Composable
+private fun CallerDrivenRotationSection() {
+    DemoSection(title = "Caller-driven rotation") {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            var sliderX by remember { mutableFloatStateOf(0f) }
+            var sliderY by remember { mutableFloatStateOf(0f) }
+            val spin by rememberInfiniteTransition(label = "spin").animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(tween(SpinMillis, easing = LinearEasing), RepeatMode.Restart),
+                label = "spin"
+            )
+            val angle = spin * 2f * kotlin.math.PI.toFloat()
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Facehash(name = "Slider", size = 72.dp, rotation = FacehashRotation(sliderX, sliderY))
+                Facehash(
+                    name = "Orbit",
+                    size = 72.dp,
+                    rotation = FacehashRotation(kotlin.math.sin(angle), kotlin.math.cos(angle))
+                )
+            }
+            Slider(value = sliderX, onValueChange = { sliderX = it }, valueRange = -1f..1f)
+            Slider(value = sliderY, onValueChange = { sliderY = it }, valueRange = -1f..1f)
         }
     }
 }
