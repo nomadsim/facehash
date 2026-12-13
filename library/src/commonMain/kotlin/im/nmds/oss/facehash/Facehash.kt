@@ -1,7 +1,6 @@
 package im.nmds.oss.facehash
 
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.StartOffset
 import androidx.compose.animation.core.StartOffsetType
@@ -47,30 +46,21 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import im.nmds.oss.facehash.core.BlinkTiming
+import im.nmds.oss.facehash.core.CubicBezier
 import im.nmds.oss.facehash.core.FacehashPose
 import im.nmds.oss.facehash.core.FacehashScene
+import im.nmds.oss.facehash.core.FacehashStyle
+import im.nmds.oss.facehash.core.toAffineTransform
 import im.nmds.oss.facehash.core.createFacehashScene
 import im.nmds.oss.facehash.core.lerpToFront
-import kotlin.math.PI
-import kotlin.math.tan
 
-private const val ViewBox = 100f
 private const val PercentDivisor = 100f
-private const val MouthYFraction = 0.7f
-private const val HoverTransitionMillis = 300
-private const val GradientAlpha = 0.15f
-private const val GradientRadiusFraction = 0.7f
-private const val GradientFadeStop = 0.6f
-private const val DegreesPerHalfTurn = 180f
-private const val CornerRadiusDp = 8
 private const val MillisPerSecond = 1000f
 
-private const val BlinkOpenUntil = 0.92f
-private const val BlinkClosedAt = 0.96f
-private const val BlinkClosedScale = 0.05f
-private const val EaseInX1 = 0.42f
-private const val EaseOutX2 = 0.58f
-private val BlinkEasing = CubicBezierEasing(EaseInX1, 0f, EaseOutX2, 1f)
+private val BlinkEasing = FacehashStyle.BLINK_EASING.toCompose()
+private val HoverEasing = FacehashStyle.HOVER_EASING.toCompose()
+
+private fun CubicBezier.toCompose() = CubicBezierEasing(x1, y1, x2, y2)
 
 /**
  * Facehash - Deterministic avatar faces from any string.
@@ -146,7 +136,7 @@ fun Facehash(
     // which equals animating each one with the same tween.
     val poseProgress = animateFloatAsState(
         targetValue = if (interactive && isHovered) 1f else 0f,
-        animationSpec = tween(durationMillis = HoverTransitionMillis, easing = FastOutSlowInEasing),
+        animationSpec = tween(durationMillis = FacehashStyle.HOVER_TRANSITION_MILLIS, easing = HoverEasing),
         label = "pose"
     )
 
@@ -158,7 +148,7 @@ fun Facehash(
     Box(
         modifier = modifier
             .size(size)
-            .clip(RoundedCornerShape(CornerRadiusDp.dp))
+            .clip(RoundedCornerShape(FacehashStyle.CORNER_RADIUS_DP.dp))
             .hoverable(interactionSource = interactionSource, enabled = interactive)
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
@@ -185,7 +175,7 @@ fun Facehash(
                     layout(constraints.maxWidth, constraints.maxHeight) {
                         placeable.place(
                             (constraints.maxWidth - placeable.width) / 2,
-                            (originY + side * MouthYFraction - placeable.height / 2f).toInt()
+                            (originY + side * FacehashStyle.MOUTH_Y_FRACTION - placeable.height / 2f).toInt()
                         )
                     }
                 }
@@ -230,8 +220,8 @@ private fun rememberBlinkTransition(durationMillis: Int, delayMillis: Int): Stat
             animation = keyframes {
                 this.durationMillis = durationMillis
                 1f at 0 using BlinkEasing
-                1f at (durationMillis * BlinkOpenUntil).toInt() using BlinkEasing
-                BlinkClosedScale at (durationMillis * BlinkClosedAt).toInt() using BlinkEasing
+                1f at (durationMillis * FacehashStyle.BLINK_OPEN_UNTIL).toInt() using BlinkEasing
+                FacehashStyle.BLINK_CLOSED_SCALE at (durationMillis * FacehashStyle.BLINK_CLOSED_AT).toInt() using BlinkEasing
                 1f at durationMillis
             },
             repeatMode = RepeatMode.Restart,
@@ -253,7 +243,7 @@ private fun DrawScope.drawFacehash(
     textMeasurer: TextMeasurer
 ) {
     if (size.minDimension <= 0f) return
-    val unit = size.minDimension / ViewBox
+    val unit = size.minDimension / FacehashStyle.VIEW_BOX
     val side = size.minDimension
     // 100x100 view-box centred in the canvas (xMidYMid meet).
     val originX = (size.width - side) / 2f
@@ -266,38 +256,26 @@ private fun DrawScope.drawFacehash(
         drawRect(
             brush = Brush.radialGradient(
                 colorStops = arrayOf(
-                    0f to white.copy(alpha = GradientAlpha),
-                    GradientFadeStop to white.copy(alpha = 0f),
+                    0f to white.copy(alpha = FacehashStyle.GRADIENT_ALPHA),
+                    FacehashStyle.GRADIENT_FADE_STOP to white.copy(alpha = 0f),
                     1f to white.copy(alpha = 0f)
                 ),
                 center = Offset(
                     originX + scene.gradientCenter.x / PercentDivisor * side,
                     originY + scene.gradientCenter.y / PercentDivisor * side
                 ),
-                radius = GradientRadiusFraction * side
+                radius = FacehashStyle.GRADIENT_RADIUS_FRACTION * side
             )
         )
     }
 
-    // translate(tx, ty) skew(skewX, skewY) scale(sx, sy), all about the centre of the view-box.
-    val tanX = tan(p.skewX * PI.toFloat() / DegreesPerHalfTurn)
-    val tanY = tan(p.skewY * PI.toFloat() / DegreesPerHalfTurn)
-    val m00 = p.scaleX
-    val m10 = tanY * p.scaleX
-    val m01 = tanX * p.scaleY
-    val m11 = p.scaleY
-    val centerX = originX + side / 2f
-    val centerY = originY + side / 2f
-    val tx = p.translateX / PercentDivisor * side
-    val ty = p.translateY / PercentDivisor * side
+    val t = p.toAffineTransform(side, originX, originY)
     val projection = Matrix(
         floatArrayOf(
-            m00, m10, 0f, 0f,
-            m01, m11, 0f, 0f,
+            t.a, t.b, 0f, 0f,
+            t.c, t.d, 0f, 0f,
             0f, 0f, 1f, 0f,
-            centerX + tx - (m00 * centerX + m01 * centerY),
-            centerY + ty - (m10 * centerX + m11 * centerY),
-            0f, 1f
+            t.tx, t.ty, 0f, 1f
         )
     )
 

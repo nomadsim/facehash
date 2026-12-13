@@ -2,6 +2,7 @@ package im.nmds.oss.facehash
 
 import im.nmds.oss.facehash.core.FacehashPose
 import im.nmds.oss.facehash.core.FacehashProjection
+import im.nmds.oss.facehash.core.Intensity3D
 import im.nmds.oss.facehash.core.computeFacehash
 import im.nmds.oss.facehash.core.createFacehashScene
 import im.nmds.oss.facehash.faces.FaceType

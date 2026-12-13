@@ -2,8 +2,8 @@ package im.nmds.oss.facehash.core
 
 import im.nmds.oss.facehash.faces.FaceType
 
-/** Size of the default palette (kept in sync with FacehashDefaults.DEFAULT_COLORS). */
-internal const val DefaultColorCount = 5
+/** Size of the default palette. */
+val DefaultColorCount: Int get() = FacehashPalette.DEFAULT_COLORS_ARGB.size
 private const val BlinkSeedMultiplier = 31L
 private const val BlinkModulo = 40L
 private const val BlinkDivisor = 10f
@@ -19,7 +19,7 @@ private const val BlinkBaseDuration = 2f
  */
 fun computeFacehash(
     name: String,
-    colorsLength: Int = DefaultColorCount
+    colorsLength: Int = FacehashPalette.DEFAULT_COLORS_ARGB.size
 ): FacehashData {
     require(colorsLength > 0) { "colorsLength must be positive, was $colorsLength" }
     val hash = stringHash(name)
