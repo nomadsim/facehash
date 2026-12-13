@@ -24,6 +24,7 @@ kotlin {
         iosTarget.binaries.framework {
             baseName = "ComposeApp"
             isStatic = true
+            export(projects.facehashCore)
         }
     }
 
@@ -47,6 +48,7 @@ kotlin {
         }
         commonMain.dependencies {
             implementation(projects.library)
+            api(projects.facehashCore)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
