@@ -17,7 +17,7 @@ enum FacehashCoreSource {
 }
 
 // RELEASE-CI: rewritten by .github/workflows/publish.yml. Keep on a single line.
-let facehashCoreSource: FacehashCoreSource = .local
+let facehashCoreSource: FacehashCoreSource = .remote(url: "https://github.com/nomadsim/facehash/releases/download/v2.2.0/FacehashCore.xcframework.zip", checksum: "3a049995eb4cee66b45d62bbd8fdc47ece6577658ac41649c8c94d0da8341fc2")
 
 let facehashCoreTarget: Target
 switch facehashCoreSource {
