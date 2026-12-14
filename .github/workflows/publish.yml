@@ -12,11 +12,38 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: "zulu"
           java-version: 21
+      - name: Verify tag matches Gradle versions
+        run: |
+          tag_version="${GITHUB_REF_NAME#v}"
+          for file in facehash-core/build.gradle.kts library/build.gradle.kts; do
+            gradle_version=$(sed -nE 's/^version = "([^"]+)".*/\1/p' "$file" | head -n1)
+            if [[ -z "$gradle_version" || "$gradle_version" != "$tag_version" ]]; then
+              echo "::error::Tag $GITHUB_REF_NAME does not match version '$gradle_version' in $file"
+              exit 1
+            fi
+          done
+      - name: Build FacehashCore XCFramework
+        run: |
+          ./gradlew :facehash-core:assembleFacehashCoreReleaseXCFramework --no-configuration-cache
+          cd facehash-core/build/XCFrameworks/release
+          ditto -c -k --keepParent FacehashCore.xcframework "$GITHUB_WORKSPACE/FacehashCore.xcframework.zip"
+      - name: Pin XCFramework in Package.swift
+        run: |
+          checksum=$(swift package compute-checksum FacehashCore.xcframework.zip)
+          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/FacehashCore.xcframework.zip"
+          sed -i '' -E \
+            "s|^let facehashCoreSource: FacehashCoreSource = .*|let facehashCoreSource: FacehashCoreSource = .remote(url: \"${url}\", checksum: \"${checksum}\")|" \
+            Package.swift
+          dump=$(swift package dump-package)
+          grep -Fq "\"${url}\"" <<< "$dump"
+          grep -Fq "\"${checksum}\"" <<< "$dump"
       - name: Publish to MavenCentral
         run: ./gradlew publishToMavenCentral --no-configuration-cache
         env:
@@ -25,6 +52,16 @@ jobs:
           ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.SIGNING_KEY_ID }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_PASSWORD }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.GPG_KEY_CONTENTS }}
+      - name: Commit pin and move tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Runs after Maven Central so a failed publish never leaves the tag pointing at a missing zip.
+          # The pin commit lives only on the tag, so main keeps building against the local core.
+          git add Package.swift
+          git commit -m "chore(release): pin FacehashCore xcframework for $GITHUB_REF_NAME"
+          git tag -f "$GITHUB_REF_NAME" HEAD
+          git push --force origin "refs/tags/$GITHUB_REF_NAME"
       - name: Create GitHub release
         run: |
           flags=(--verify-tag --generate-notes --title "$GITHUB_REF_NAME")
@@ -32,6 +69,6 @@ jobs:
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then
             flags+=(--prerelease)
           fi
-          gh release create "$GITHUB_REF_NAME" "${flags[@]}"
+          gh release create "$GITHUB_REF_NAME" FacehashCore.xcframework.zip "${flags[@]}"
         env:
           GH_TOKEN: ${{ github.token }}
