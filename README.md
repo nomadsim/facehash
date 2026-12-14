@@ -34,8 +34,17 @@ Generate unique, deterministic avatar faces from any string. The same input alwa
 
 `FacehashSwiftUI` is a Swift package (iOS 17+) with a SwiftUI renderer. It draws only from the flat `FacehashRenderModel` of the core (numbers, strings and float arrays), with the same options as the Compose `Facehash`.
 
-1. Build the XCFramework: `./gradlew :facehash-core:assembleFacehashCoreReleaseXCFramework`.
-2. Add this repository's root `Package.swift` as a local Swift package dependency and link the `FacehashSwiftUI` product. Its binary target points at `facehash-core/build/XCFrameworks/release/FacehashCore.xcframework`; to vend it from a URL instead, zip the XCFramework and switch the target to `url:` and `checksum:`.
+1. Add the package. In Xcode choose File > Add Package Dependencies and enter `https://github.com/nomadsim/facehash`, or in `Package.swift`:
+
+   ```swift
+   .package(url: "https://github.com/nomadsim/facehash", from: "2.2.0")
+   // then, on your target:
+   .product(name: "FacehashSwiftUI", package: "facehash")  // the SwiftUI renderer (includes the core)
+   .product(name: "FacehashCore", package: "facehash")     // only the core XCFramework
+   ```
+
+   Remote installation is supported from the first release after 2.1.0 (2.2.0); each release pins a prebuilt `FacehashCore.xcframework.zip` attached to its GitHub release.
+2. Contributors working on a checkout of `main` (or any branch) get a package that uses their own build at `facehash-core/build/XCFrameworks/release/FacehashCore.xcframework`; only release tags pin the prebuilt zip. Build it first with `./gradlew :facehash-core:assembleFacehashCoreReleaseXCFramework`.
 3. Do not also link another Kotlin framework that embeds the Kotlin runtime (such as a Compose `ComposeApp`) next to it; export `facehash-core` from that one instead (the demo `iosApp` does this and compiles the same sources via symlinks).
 
 ```swift
