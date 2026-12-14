@@ -2,23 +2,43 @@
 import PackageDescription
 
 // SwiftUI reference renderer for Facehash. It consumes the flat `FacehashRenderModel` of the
-// `FacehashCore` XCFramework, which you build first:
+// `FacehashCore` XCFramework.
+//
+// On release tags the workflow rewrites `facehashCoreSource` to the URL and checksum of the
+// `FacehashCore.xcframework.zip` attached to that GitHub release, so
+// `.package(url: "https://github.com/nomadsim/facehash", from: "2.2.0")` just works.
+//
+// Everywhere else (`main`, branches) it stays `.local` and points at your own build output:
 //
 //     ./gradlew :facehash-core:assembleFacehashCoreReleaseXCFramework
-//
-// The binary target below points at that local build output. To vend the package from a URL,
-// zip the XCFramework and replace `path:` with `url:` and `checksum:` (`swift package compute-checksum`).
+enum FacehashCoreSource {
+    case local
+    case remote(url: String, checksum: String)
+}
+
+// RELEASE-CI: rewritten by .github/workflows/publish.yml. Keep on a single line.
+let facehashCoreSource: FacehashCoreSource = .local
+
+let facehashCoreTarget: Target
+switch facehashCoreSource {
+case .local:
+    facehashCoreTarget = .binaryTarget(
+        name: "FacehashCore",
+        path: "facehash-core/build/XCFrameworks/release/FacehashCore.xcframework"
+    )
+case let .remote(url, checksum):
+    facehashCoreTarget = .binaryTarget(name: "FacehashCore", url: url, checksum: checksum)
+}
+
 let package = Package(
     name: "FacehashSwiftUI",
     platforms: [.iOS(.v17)],
     products: [
-        .library(name: "FacehashSwiftUI", targets: ["FacehashSwiftUI"])
+        .library(name: "FacehashSwiftUI", targets: ["FacehashSwiftUI"]),
+        .library(name: "FacehashCore", targets: ["FacehashCore"])
     ],
     targets: [
-        .binaryTarget(
-            name: "FacehashCore",
-            path: "facehash-core/build/XCFrameworks/release/FacehashCore.xcframework"
-        ),
+        facehashCoreTarget,
         .target(
             name: "FacehashSwiftUI",
             dependencies: ["FacehashCore"],
